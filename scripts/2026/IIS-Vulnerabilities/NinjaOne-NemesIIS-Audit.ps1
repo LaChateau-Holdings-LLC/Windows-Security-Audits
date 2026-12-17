@@ -65,10 +65,10 @@ try {
     $code = 0
     if ($restart) { $result = 'CHECK_RESTART'; $code = 1 }
     if ($issues.Count) { $result = 'INCOMPLETE'; $code = 2 }
-    if ($old.Count) {
+    if ($old.Count -and !$issues.Count) {
         $result = 'OLD_FILES_REVIEW'
         if ($state -eq 'Running' -and $enabled.Count) { $result = 'PRIORITY_PATCH_REVIEW' }
-        if (!$issues.Count) { $code = 1 }
+        $code = 1
     }
     Write-Output "NemesIIS $result host=$env:COMPUTERNAME IIS=$state ASPNET=[$($enabled -join ',')] restartFlag=$restart OS=$build"
     Write-Output "Last boot: $($os.LastBootUpTime) | Old files: $($old -join ', ')"
