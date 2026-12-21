@@ -1,4 +1,4 @@
-# Version: 1.1.0-dev.1 (candidate; thresholds require validation)
+# Version: 1.1.0 (provisional thresholds; verify vendor applicability)
 # Windows PowerShell 5.1; run as SYSTEM, native architecture.
 # Read-only local patch exposure audit; not a compromise detector.
 # Ninja condition: result != 0; error notification = 2.
@@ -9,7 +9,7 @@ $Name = 'NotNemesIIS'
 $CVE = 'CVE-2026-105519'
 function Finish($Code, $Status, $Detail) {
     $Detail = ([string]$Detail -replace '[\r\n]+', ' ').Trim()
-    Write-Output "$Name $Status host=$env:COMPUTERNAME cve=$CVE exitCode=$Code $Detail"
+    Write-Output "$Name $Status host=$env:COMPUTERNAME cve=$CVE exitCode=$Code version=1.1.0 $Detail"
     exit $Code
 }
 try {
