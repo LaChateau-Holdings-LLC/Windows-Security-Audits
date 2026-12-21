@@ -1,4 +1,4 @@
-# Candidate patch matrix — 1.1.0-dev.1
+# Candidate patch matrix — 1.1.0
 
 These thresholds are provisional, supplied during review, and not independently validated against Microsoft file manifests. Do not treat a passing result as proof of protection.
 
@@ -18,4 +18,4 @@ Candidate 4.8.1 System.Web.dll build floors: 26300 = 10011 (KB5137299); 28000 = 
 
 Sources to verify: https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-145705 ; https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519 ; https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748 .
 
-No automated or endpoint tests have been executed. Windows 10 ESU/LTSC and unsupported platforms require further review.
+Limited live endpoint observations are documented in [TEST-RESULTS.md](TEST-RESULTS.md). No automated tests have been executed. Windows 10 ESU/LTSC and unsupported platforms require further review.
