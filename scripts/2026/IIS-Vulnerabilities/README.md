@@ -33,3 +33,7 @@ Consult the Microsoft Security Update Guide for applicable Windows cumulative up
 HTTP.sys can exist without IIS. Its presence does not prove network exposure. IIS service absence does not establish that every possible hosting scenario is safe. The scripts do not enumerate every HTTP listener, test protocol reachability, inspect all application configurations, or detect compromise. Reboot checks are limited to selected servicing registry indicators. Unmapped builds require manual review; configured version floors and applicability assumptions have not been independently validated. A passing result is not a guarantee of security.
 
 The NemesIIS script references a [Bitdefender detection query](https://github.com/bitdefender/malware-ioc/blob/master/2026_12-nemesiis/cve_2026_142748_nemesiis_vulnerable_iis_servers.sql) for version thresholds; verify that reference and its applicability independently.
+
+## v1.1.0 limitations
+
+See [PATCH-MATRIX.md](PATCH-MATRIX.md). Hotpatch channel detection is not implemented; ambiguous ranges return 2. Candidate thresholds are unvalidated and limited live testing is documented in [TEST-RESULTS.md](TEST-RESULTS.md).

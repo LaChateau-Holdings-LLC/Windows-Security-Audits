@@ -1,3 +1,4 @@
+# Version: 1.1.0 (provisional thresholds; verify vendor applicability)
 # Windows PowerShell 5.1; run as SYSTEM, native architecture.
 # Read-only local patch exposure audit; not a compromise detector.
 # Ninja condition: result != 0; error notification = 2.
@@ -8,7 +9,7 @@ $Name = 'IIS2Bleed'
 $CVE = 'CVE-2026-145705'
 function Finish($Code, $Status, $Detail) {
     $Detail = ([string]$Detail -replace '[\r\n]+', ' ').Trim()
-    Write-Output "$Name $Status host=$env:COMPUTERNAME cve=$CVE exitCode=$Code $Detail"
+    Write-Output "$Name $Status host=$env:COMPUTERNAME cve=$CVE exitCode=$Code version=1.1.0 $Detail"
     exit $Code
 }
 try {
@@ -29,17 +30,24 @@ try {
     $server = $os.ProductType -ne 1
     $floor = $null
     switch ($build) {
-        14393 { Finish 0 'NOT_LISTED_AFFECTED' $detail }
+        14393 { Finish 2 'UNSUPPORTED_OS' "$detail Verify MSRC applicability" }
         17763 { $floor = 9623 }
         19044 { $floor = 7940 }
-        19045 { $floor = 7943 }
+        19045 { $floor = 7940 }
         20348 { $floor = 6016 }
-        26100 { if ($server) { $floor = 34029 } else { $floor = 10251 } }
-        26200 { if (-not $server) { $floor = 10251 } }
-        26300 { if (-not $server) { $floor = 10251 } }
+        26100 { if ($server) { $floor = 34029 } else { $floor = 10248 } }
+        26200 { if (-not $server) { $floor = 10248 } }
+        26300 { if (-not $server) { $floor = 10248 } }
         28000 { if (-not $server) { $floor = 3779 } }
     }
     if ($null -eq $floor) { Finish 2 'INCOMPLETE' "$detail Unmapped OS; verify MSRC applicability and servicing channel" }
+    # A build between the known Hotpatch and standard floors is ambiguous without verified servicing evidence.
+    $hotpatchFloor = $null
+    if ($build -eq 26100 -and $server) { $hotpatchFloor = 33917 }
+    elseif (-not $server -and $build -in 26100,26200,26300) { $hotpatchFloor = 10185 }
+    if ($null -ne $hotpatchFloor -and $ubr -ge $hotpatchFloor -and $ubr -lt $floor) {
+        Finish 2 'UNKNOWN_SERVICING_CHANNEL' "$detail standardMinimum=$floor hotpatchMinimum=$hotpatchFloor Verify installed Hotpatch or standard update"
+    }
     $detail += " minimum=$build.$floor"
     if ($ubr -lt $floor) { Finish 1 'PRIORITY_PATCH_REVIEW' "$detail Below configured patch floor" }
     $pending = (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing\RebootPending') -or (Test-Path 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\RebootRequired')

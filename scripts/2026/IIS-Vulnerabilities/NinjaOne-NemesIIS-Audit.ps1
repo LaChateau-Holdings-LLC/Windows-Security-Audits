@@ -1,3 +1,4 @@
+# Version: 1.1.0 (provisional thresholds; verify vendor applicability)
 # Windows PowerShell 5.1, run as SYSTEM, native architecture.
 # Read-only local IIS exposure triage. No network probes or remediation.
 # Version thresholds from Bitdefender's CVE-2026-142748 Live Search query:
@@ -22,9 +23,10 @@ function Get-FixFloor([version]$Version, [int]$OsBuild) {
     return 4813
 }
 try {
+    if ([Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess) { throw 'Run using native 64-bit PowerShell' }
     $service = Get-CimInstance Win32_Service -Filter "Name='W3SVC'"
     if (-not $service) {
-        Write-Output "NemesIIS NO_IIS_SERVICE host=$env:COMPUTERNAME"
+        Write-Output "NemesIIS NO_IIS_SERVICE host=$env:COMPUTERNAME cve=CVE-2026-142748 exitCode=0 version=1.1.0"
         exit 0
     }
     $os = Get-CimInstance Win32_OperatingSystem
@@ -52,7 +54,14 @@ try {
             }
             $info = (Get-Item -LiteralPath $path).VersionInfo
             $version = [version]::new($info.FileMajorPart,$info.FileMinorPart,$info.FileBuildPart,$info.FilePrivatePart)
+            # Conflicting legacy runtime thresholds require manual review.
+            if ($version.Major -eq 2 -and $build -in 17763,20348) {
+                $issues += "ambiguous .NET 3.5 threshold for $label ($version)"
+                continue
+            }
             $floor = Get-FixFloor $version $build
+            if ($version.Major -eq 4 -and $build -eq 26300) { $floor = 10011 }
+            elseif ($version.Major -eq 4 -and $build -in 22631,26100,26200,28000 -and $version.Minor -eq 8) { $floor = 9366 }
             $part = if ($version.Major -eq 2) { $version.Revision } else { $version.Build }
             $details += "$label=$version (minimum component $floor)"
             if ($part -lt $floor) { $old += $label }
@@ -70,12 +79,12 @@ try {
         if ($state -eq 'Running' -and $enabled.Count) { $result = 'PRIORITY_PATCH_REVIEW' }
         $code = 1
     }
-    Write-Output "NemesIIS $result host=$env:COMPUTERNAME IIS=$state ASPNET=[$($enabled -join ',')] restartFlag=$restart OS=$build"
+    Write-Output "NemesIIS $result host=$env:COMPUTERNAME cve=CVE-2026-142748 exitCode=$code version=1.1.0 IIS=$state ASPNET=[$($enabled -join ',')] restartFlag=$restart OS=$build"
     Write-Output "Last boot: $($os.LastBootUpTime) | Old files: $($old -join ', ')"
     Write-Output ($details -join ' | ')
     if ($issues.Count) { Write-Output "INCOMPLETE: $($issues -join ', ')" }
     exit $code
 } catch {
-    Write-Output "NemesIIS INCOMPLETE host=$env:COMPUTERNAME error=$($_.Exception.Message)"
+    Write-Output "NemesIIS INCOMPLETE host=$env:COMPUTERNAME cve=CVE-2026-142748 exitCode=2 version=1.1.0 error=$($_.Exception.Message)"
     exit 2
 }
