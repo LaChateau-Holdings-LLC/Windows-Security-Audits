@@ -1,3 +1,4 @@
+# Version: 1.1.0-dev.1 (candidate; thresholds require validation)
 # Windows PowerShell 5.1, run as SYSTEM, native architecture.
 # Read-only local IIS exposure triage. No network probes or remediation.
 # Version thresholds from Bitdefender's CVE-2026-142748 Live Search query:
@@ -22,6 +23,7 @@ function Get-FixFloor([version]$Version, [int]$OsBuild) {
     return 4813
 }
 try {
+    if ([Environment]::Is64BitOperatingSystem -and -not [Environment]::Is64BitProcess) { throw 'Run using native 64-bit PowerShell' }
     $service = Get-CimInstance Win32_Service -Filter "Name='W3SVC'"
     if (-not $service) {
         Write-Output "NemesIIS NO_IIS_SERVICE host=$env:COMPUTERNAME"
@@ -52,7 +54,14 @@ try {
             }
             $info = (Get-Item -LiteralPath $path).VersionInfo
             $version = [version]::new($info.FileMajorPart,$info.FileMinorPart,$info.FileBuildPart,$info.FilePrivatePart)
+            # Conflicting legacy runtime thresholds require manual review.
+            if ($version.Major -eq 2 -and $build -in 17763,20348) {
+                $issues += "ambiguous .NET 3.5 threshold for $label ($version)"
+                continue
+            }
             $floor = Get-FixFloor $version $build
+            if ($version.Major -eq 4 -and $build -eq 26300) { $floor = 10011 }
+            elseif ($version.Major -eq 4 -and $build -in 22631,26100,26200,28000 -and $version.Minor -eq 8) { $floor = 9366 }
             $part = if ($version.Major -eq 2) { $version.Revision } else { $version.Build }
             $details += "$label=$version (minimum component $floor)"
             if ($part -lt $floor) { $old += $label }
