@@ -1,11 +1,13 @@
 # Windows Security Audits
 
-Read-only PowerShell scripts for Windows security patch and component inventory, maintained by LaChateau Holdings LLC.
+Read-only PowerShell audits for Windows security patch and component inventory, with separate opt-in remediation scripts, maintained by LaChateau Holdings LLC.
 
 ## Available audits
 
 - [December 2026 HTTP/IIS audits](scripts/2026/IIS-Vulnerabilities/README.md)
 - [Lenovo System Update audit (CVE-2026-77882 and CVE-2026-77873)](scripts/2026/Lenovo-System-Update/README.md) — v1.0.0, initial detection test passed; additional endpoint tests pending.
+
+- [Lenovo System Update removal and cleanup](scripts/2026/Lenovo-System-Update/NinjaOne-LenovoSystemUpdate-Remediation.ps1) — v1.0.0, read-only by default; use `-Remove` for authorized remediation; endpoint testing pending.
 
 ## Requirements
 
@@ -31,6 +33,6 @@ The Lenovo audit implements a removal-based baseline in response to [Lenovo advi
 
 ## Limitations
 
-These scripts do not install updates, change configuration, perform exploit probes, or establish whether a system has been compromised. Results are preliminary and must be checked against vendor advisories. Patch thresholds have not been independently validated for this publication.
+Audit scripts do not install updates, change configuration, perform exploit probes, or establish whether a system has been compromised. Separate remediation scripts may change endpoints only when explicitly authorized; consult their documentation before running. Results are preliminary and must be checked against vendor advisories. Patch thresholds have not been independently validated for this publication.
 
 See [CHANGELOG.md](CHANGELOG.md) and [LICENSE](LICENSE).
