@@ -9,6 +9,8 @@
     Preview by default. Use -Deploy to authorize changes, and -AcceptEula
     in Local mode to authorize automatic acceptance of the vendor EULA.
     Windows 11 x64 Lenovo endpoints only in this initial release.
+    AllowLocalOnDomainTest permits a temporary clean lab deployment on an
+    AD-joined endpoint; do not apply the Vantage GPO until test cleanup.
 
     Exit 0: already installed / deployed and configured / non-Lenovo skipped.
     Exit 1: not ready, policy mismatch, reboot or verification review required.
@@ -16,7 +18,7 @@
 
 .NOTES
     Author: LaChateau Holdings LLC
-    Version: 1.0.1
+    Version: 1.0.2
     Windows endpoint validation pending. The pinned ZIP was downloaded from
     Lenovo and its SHA-256, manifest, archive layout and policy templates
     were inspected. Authenticode validation is performed on the endpoint.
@@ -31,6 +33,7 @@ param(
     [string]$PolicyMode = 'Domain',
     [switch]$Deploy,
     [switch]$AcceptEula,
+    [switch]$AllowLocalOnDomainTest,
     [switch]$IncludeSUHelper,
     [switch]$RefreshGroupPolicy,
     [string]$PackagePath,
@@ -40,10 +43,11 @@ param(
     [version]$TargetVersion = '20.2608.19.0'
 )
 $ErrorActionPreference = 'Stop'
-$ScriptVersion = '1.0.1'
+$ScriptVersion = '1.0.2'
 $DefaultUrl = 'https://download.lenovo.com/pccbbs/thinkvantage_en/metroapps/Vantage/LenovoCommercialVantage_20.2608.19.0.20261111092115.zip'
 $PinnedHash = '35071E987A95D4CE5E188AB5E841F7414CA745C8707A3A64FA4E02CECA7F63D5'
 $PolicyKey = 'HKLM:\SOFTWARE\Policies\Lenovo\Commercial Vantage'
+$TestMarkerKey = 'HKLM:\SOFTWARE\LaChateau Holdings LLC\CommercialVantageLocalTest'
 $Baseline = [ordered]@{ AcceptEULAAutomatically = 1; AutoUpdateEnabled = 0; RunOnce = 1; AutoUpdateDock = 1 }
 $AppName = 'E046963F.LenovoSettingsforEnterprise'
 $ConsumerApp = 'E046963F.LenovoCompanion'
@@ -208,9 +212,15 @@ try {
         Write-Result 'POLICY_BLOCKED' 1 'Domain mode requires an Active Directory domain-joined endpoint.'
         exit 1
     }
-    if ($PolicyMode -eq 'Local' -and $cs.PartOfDomain) {
-        Write-Result 'POLICY_BLOCKED' 1 'Local mode does not overwrite policy on domain-joined endpoints.'
+    if ($AllowLocalOnDomainTest -and ($PolicyMode -ne 'Local' -or -not $cs.PartOfDomain -or $IncludeSUHelper)) {
+        throw 'AllowLocalOnDomainTest is only for a domain-joined Local-mode test without optional SUHelper installation.'
+    }
+    if ($PolicyMode -eq 'Local' -and $cs.PartOfDomain -and -not $AllowLocalOnDomainTest) {
+        Write-Result 'POLICY_BLOCKED' 1 'Local mode does not overwrite policy on domain-joined endpoints. A clean lab endpoint may use -AllowLocalOnDomainTest.'
         exit 1
+    }
+    if ($AllowLocalOnDomainTest) {
+        Write-Warning 'Temporary lab mode: do not apply a Commercial Vantage GPO until test cleanup is complete.'
     }
     if ($RefreshGroupPolicy -and $PolicyMode -ne 'Domain') { throw 'RefreshGroupPolicy is only supported in Domain mode.' }
     if (Test-LegacySystemUpdate) {
@@ -227,6 +237,13 @@ try {
     if ($PolicyMode -ne 'InstallOnly') {
         $policies = @(Get-PolicyState)
         Show-Policies $policies
+    }
+    if ($AllowLocalOnDomainTest) {
+        if ((Test-Path -LiteralPath $TestMarkerKey) -or @($policies | Where-Object { $_.Type -ne 'Missing' }).Count -gt 0 -or
+            $before.Newest -or $before.ServicePresent -or $before.AddinsPresent -or $before.SUHelperPresent) {
+            Write-Result 'POLICY_BLOCKED' 1 'Lab mode requires a clean endpoint with all four policy values absent and no existing Vantage components or test marker.'
+            exit 1
+        }
     }
     if ($Mode -eq 'Preview') {
         if ($before.Ready -and @($policies | Where-Object { -not $_.Compliant }).Count -eq 0) {
@@ -324,6 +341,24 @@ try {
         }
     }
     if ($PolicyMode -eq 'Local') {
+        if ($AllowLocalOnDomainTest) {
+            if ((Test-Path -LiteralPath $TestMarkerKey) -or @(Get-PolicyState | Where-Object { $_.Type -ne 'Missing' }).Count -gt 0) {
+                throw 'Lab policy state changed before writes; no test policies were applied.'
+            }
+            $base = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine,[Microsoft.Win32.RegistryView]::Registry64)
+            $marker = $null
+            try {
+                $marker = $base.CreateSubKey('SOFTWARE\LaChateau Holdings LLC\CommercialVantageLocalTest')
+                $marker.SetValue('Active',1,[Microsoft.Win32.RegistryValueKind]::DWord)
+                $marker.SetValue('TargetVersion',$TargetVersion.ToString(),[Microsoft.Win32.RegistryValueKind]::String)
+                $marker.SetValue('CreatedUtc',[DateTime]::UtcNow.ToString('o'),[Microsoft.Win32.RegistryValueKind]::String)
+            }
+            finally {
+                if ($marker) { $marker.Dispose() }
+                $base.Dispose()
+            }
+            Write-Output 'Created local test cleanup marker; all four policy values were absent before the test.'
+        }
         $PolicyWritten = $true
         Set-LocalBaseline
         $policies = @(Get-PolicyState)
