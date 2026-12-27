@@ -60,12 +60,14 @@ After the uninstall, the script rechecks registration, services, executables, an
 | 1 | Residual components, incomplete assessment, or reboot reported |
 | 2 | Legacy installation/executable remains, or removal was blocked/failed |
 
-The initial remediation release has not yet been executed on a Windows endpoint. Preview first, verify the signer and path, run on a single approved test endpoint, and rerun the separate detection audit afterward. Do not approve SHA-256 values solely because the script printed them.
+The initial remediation release has passed a preliminary preview and removal test on one Windows endpoint. Preview first, verify the signer and path, run on a single approved test endpoint, and rerun the separate detection audit afterward. Do not approve SHA-256 values solely because the script printed them.
 
 ## v1.0.0 test results
 
 A preliminary NinjaOne endpoint test on December 27, 2026, successfully detected an installed Lenovo System Update version 5.08.03.59, including the 32-bit uninstall registration (`TVSU_is1`), the running `SUService` service, and the expected application executables. The audit returned `REMOVAL_REQUIRED` (exit 2) with zero reported audit errors. The registered quiet uninstall command was captured but not executed.
 
 A second NinjaOne endpoint test on a non-Lenovo Windows workstation with no evidence of Lenovo System Update returned `NOT_INSTALLED` (exit 0), with zero installations, files, services, directories and audit errors. This confirms that the detection is not restricted to Lenovo hardware and that the tested clean endpoint passed.
+
+The remediation script was successfully tested through NinjaOne on the same Lenovo endpoint. Preview identified the registered uninstaller and a valid Lenovo Authenticode signature. Authorized removal with `-Remove` returned an uninstaller exit code of 0 and the final status `REMOVED` (exit 0), with no legacy registration, executables, services or known directories detected by the remediation script and no reported reboot requirement. Independent post-removal detection using the separate audit is still pending.
 
 Known reporting issue: an installation directory listed both with and without a trailing backslash can be counted twice along with its executables. Versions formatted with commas and periods may also appear separately in the summary. Neither issue changed the observed removal decision. Clean Lenovo endpoint, post-removal, residual-only and Commercial Vantage-only test cases remain pending.
