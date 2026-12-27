@@ -7,7 +7,7 @@ Read-only PowerShell audits for Windows security patch and component inventory, 
 - [December 2026 HTTP/IIS audits](scripts/2026/IIS-Vulnerabilities/README.md)
 - [Lenovo System Update audit (CVE-2026-77882 and CVE-2026-77873)](scripts/2026/Lenovo-System-Update/README.md) — v1.0.0, initial detection test passed; additional endpoint tests pending.
 
-- [Lenovo System Update removal and cleanup](scripts/2026/Lenovo-System-Update/NinjaOne-LenovoSystemUpdate-Remediation.ps1) — v1.0.0, read-only by default; use `-Remove` for authorized remediation; endpoint testing pending.
+- [Lenovo System Update removal and cleanup](scripts/2026/Lenovo-System-Update/NinjaOne-LenovoSystemUpdate-Remediation.ps1) — v1.0.0, read-only by default; use `-Remove` for authorized remediation; initial preview and removal tested successfully on one Lenovo endpoint.
 
 ## Requirements
 
