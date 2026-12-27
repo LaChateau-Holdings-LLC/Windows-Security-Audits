@@ -62,6 +62,40 @@ After the uninstall, the script rechecks registration, services, executables, an
 
 The initial remediation release has passed a preliminary preview and removal test on one Windows endpoint. Preview first, verify the signer and path, run on a single approved test endpoint, and rerun the separate detection audit afterward. Do not approve SHA-256 values solely because the script printed them.
 
+## Commercial Vantage deployment (v1.0.0)
+
+[Deployment script](NinjaOne-LenovoCommercialVantage-Deploy.ps1) — read-only by default; pass `-Deploy` to authorize installation. Run as SYSTEM using native 64-bit Windows PowerShell on a supported Windows 11 x64 Lenovo PC. Other hardware is skipped or reported for review. The script does not remove legacy software; run the separate removal and audit scripts first.
+
+| Mode | NinjaOne parameters | Behavior |
+| --- | --- | --- |
+| Domain | `-Deploy -PolicyMode Domain` | Requires AD domain membership and checks effective machine policy values; no direct registry writes. |
+| Local | `-Deploy -PolicyMode Local -AcceptEula` | For non-domain-joined endpoints; writes the three DWORDs before installation. |
+| InstallOnly | `-Deploy -PolicyMode InstallOnly` | Skips policy configuration and policy enforcement. Default Vantage update and EULA behavior may apply. |
+
+Omit `-Deploy` (or add `-WhatIf`) to preview. Use `-RefreshGroupPolicy` only in Domain mode to request a computer-policy refresh before verification; this can also apply other configured GPO changes. Registry checks establish effective values, not which GPO supplied them. In Local mode, `-AcceptEula` explicitly authorizes the EULA and privacy-prompt suppression policy; administrators must review Lenovo's license terms before downloading or deploying. Local policy changes persist if installation fails or after uninstalling Commercial Vantage. Use a managed firmware and driver update process when disabling automatic updates.
+
+The ADMX/ADML files in the pinned package were inspected and confirm these machine-wide REG_DWORD values under `HKLM\SOFTWARE\Policies\Lenovo\Commercial Vantage`:
+
+| GPO setting | State | Value | Data |
+| --- | --- | --- | --- |
+| Accept EULA automatically | Enabled | AcceptEULAAutomatically | 1 |
+| Auto update | Disabled | AutoUpdateEnabled | 0 |
+| Turn off Run-Once task | Enabled | RunOnce | 1 |
+
+The script uses Lenovo's [documented command](https://docs.lenovocdrt.com/guides/lcv/deployment/) `VantageInstaller.exe Install -Vantage`. Add `-IncludeSUHelper` to request the optional `-SuHelper` component. The ZIP is downloaded from Lenovo or supplied via `-PackagePath`. The initial pinned package is version 20.2608.19.0 ([Lenovo ZIP](https://download.lenovo.com/pccbbs/thinkvantage_en/metroapps/Vantage/LenovoCommercialVantage_20.2608.19.0.20261111092115.zip)), 824,440,449 bytes, SHA-256:
+
+`35071E987A95D4CE5E188AB5E841F7414CA745C8707A3A64FA4E02CECA7F63D5`
+
+This hash was computed from the downloaded vendor-hosted ZIP; it is not represented as a Lenovo-published checksum. Both template files, the ZIP layout and MSIX bundle identity/version were checked. On Windows, the script checks the ZIP hash and archive paths, bundle manifest identity/version, and Lenovo Authenticode signature before running the installer. Alternative releases require `-TargetVersion`, an independently verified `-ExpectedSha256` and the alternate `-PackageUrl` or `-PackagePath`; the URL must use HTTPS on download.lenovo.com. No vendor binaries are redistributed.
+
+Suggested initial NinjaOne timeout: 45 minutes (2700 seconds), given the 786 MiB download and installer work. The script checks for the provisioned Commercial Vantage AppX identity, registered versions where present, Vantage service binary, add-ins directory and requested SU Helper executable, and does not reinstall when the configured indicators are already satisfied. It does not test every user profile, update scan, service health or every add-in. It does not initiate reboots, automatically roll back, or remove incompatible consumer or Lite installations. Endpoint testing (including actual installation and SYSTEM-context signature validation) is pending.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | Already ready, deployed with configured checks satisfied, or non-Lenovo skipped |
+| 1 | Preview indicates work required, policy blocked, legacy installation present, reboot reported, or verification review required |
+| 2 | Deployment error or validation rejected |
+
 ## v1.0.0 test results
 
 A preliminary NinjaOne endpoint test on December 27, 2026, successfully detected an installed Lenovo System Update version 5.08.03.59, including the 32-bit uninstall registration (`TVSU_is1`), the running `SUService` service, and the expected application executables. The audit returned `REMOVAL_REQUIRED` (exit 2) with zero reported audit errors. The registered quiet uninstall command was captured but not executed.
