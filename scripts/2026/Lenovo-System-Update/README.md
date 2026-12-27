@@ -93,7 +93,7 @@ The script uses Lenovo's [documented command](https://docs.lenovocdrt.com/guides
 
 This hash was computed from the downloaded vendor-hosted ZIP; it is not represented as a Lenovo-published checksum. Both template files, the ZIP layout and MSIX bundle identity/version were checked. On Windows, the script checks the ZIP hash and archive paths, bundle manifest identity/version, and Lenovo Authenticode signature before running the installer. Alternative releases require `-TargetVersion`, an independently verified `-ExpectedSha256` and the alternate `-PackageUrl` or `-PackagePath`; the URL must use HTTPS on download.lenovo.com. No vendor binaries are redistributed.
 
-Suggested initial NinjaOne timeout: 45 minutes (2700 seconds), given the 786 MiB download and installer work. The script checks for the provisioned Commercial Vantage AppX identity, registered versions where present, Vantage service binary, add-ins directory and requested SU Helper executable, and does not reinstall when the configured indicators are already satisfied. It does not test every user profile, update scan, service health or every add-in. It does not initiate reboots, automatically roll back, or remove incompatible consumer or Lite installations. Endpoint testing (including actual installation and SYSTEM-context signature validation) is pending.
+Suggested initial NinjaOne timeout: 45 minutes (2700 seconds), given the 786 MiB download and installer work. The script checks for the provisioned Commercial Vantage AppX identity, registered versions where present, Vantage service binary, add-ins directory and requested SU Helper executable, and does not reinstall when the configured indicators are already satisfied. It does not test every user profile, update scan, service health or every add-in. It does not initiate reboots, automatically roll back, or remove incompatible consumer or Lite installations. A preliminary Local-mode installation using the explicit clean domain lab override and SYSTEM-context signature validation passed on one Lenovo Windows 11 x64 endpoint. Standard standalone Local mode, Domain mode, InstallOnly, cleanup, and broader endpoint validation remain pending.
 
 | Exit | Meaning |
 | --- | --- |
@@ -101,7 +101,13 @@ Suggested initial NinjaOne timeout: 45 minutes (2700 seconds), given the 786 MiB
 | 1 | Preview indicates work required, policy blocked, legacy installation present, reboot reported, or verification review required |
 | 2 | Deployment error or validation rejected |
 
-## v1.0.0 test results
+## Test results
+
+### Commercial Vantage v1.0.2
+
+On December 27, 2026, the clean AD-joined lab override successfully downloaded and validated the pinned archive, matched the bundle identity and version, verified a valid Lenovo Authenticode signature, and applied all four DWORDs before installation. The vendor installer returned 0; registered and provisioned application versions matched 20.2608.19.0, the Vantage service was running with its binary present, and the add-ins directory was present. All four policy values remained compliant after installation. The deployment returned `DEPLOYED` (exit 0) with no reboot reported. Optional SU Helper was not requested. Cleanup and subsequent domain GPO deployment have not yet been validated.
+
+### System Update audit and remediation v1.0.0
 
 A preliminary NinjaOne endpoint test on December 27, 2026, successfully detected an installed Lenovo System Update version 5.08.03.59, including the 32-bit uninstall registration (`TVSU_is1`), the running `SUService` service, and the expected application executables. The audit returned `REMOVAL_REQUIRED` (exit 2) with zero reported audit errors. The registered quiet uninstall command was captured but not executed.
 
