@@ -62,7 +62,7 @@ After the uninstall, the script rechecks registration, services, executables, an
 
 The initial remediation release has passed a preliminary preview and removal test on one Windows endpoint. Preview first, verify the signer and path, run on a single approved test endpoint, and rerun the separate detection audit afterward. Do not approve SHA-256 values solely because the script printed them.
 
-## Commercial Vantage deployment (v1.0.1)
+## Commercial Vantage deployment (v1.0.2)
 
 [Deployment script](NinjaOne-LenovoCommercialVantage-Deploy.ps1) — read-only by default; pass `-Deploy` to authorize installation. Run as SYSTEM using native 64-bit Windows PowerShell on a supported Windows 11 x64 Lenovo PC. Other hardware is skipped or reported for review. The script does not remove legacy software; run the separate removal and audit scripts first.
 
@@ -71,6 +71,8 @@ The initial remediation release has passed a preliminary preview and removal tes
 | Domain | `-Deploy -PolicyMode Domain` | Requires AD domain membership and checks effective machine policy values; no direct registry writes. |
 | Local | `-Deploy -PolicyMode Local -AcceptEula` | For non-domain-joined endpoints; writes the four DWORDs before installation. |
 | InstallOnly | `-Deploy -PolicyMode InstallOnly` | Skips policy configuration and policy enforcement. Default Vantage update and EULA behavior may apply. |
+
+For temporary testing on a clean AD-joined endpoint before applying a Commercial Vantage GPO, explicitly use `-Deploy -PolicyMode Local -AcceptEula -AllowLocalOnDomainTest`. This limited override requires all four policy values to be absent and no existing Vantage components or local test marker; optional SUHelper installation is blocked in this mode. It records a local cleanup marker before writing policies. Clean up the temporary suite and values before linking or applying the Vantage GPO. Do not use this lab mode on production endpoints.
 
 Omit `-Deploy` (or add `-WhatIf`) to preview. Use `-RefreshGroupPolicy` only in Domain mode to request a computer-policy refresh before verification; this can also apply other configured GPO changes. Registry checks establish effective values, not which GPO supplied them. In Local mode, `-AcceptEula` explicitly authorizes the EULA and privacy-prompt suppression policy; administrators must review Lenovo's license terms before downloading or deploying. Local policy changes persist if installation fails or after uninstalling Commercial Vantage. Use a managed firmware and driver update process when disabling automatic updates.
 
