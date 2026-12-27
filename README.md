@@ -9,6 +9,8 @@ Read-only PowerShell audits for Windows security patch and component inventory, 
 
 - [Lenovo System Update removal and cleanup](scripts/2026/Lenovo-System-Update/NinjaOne-LenovoSystemUpdate-Remediation.ps1) — v1.0.0, read-only by default; use `-Remove` for authorized remediation; initial preview and removal tested successfully on one Lenovo endpoint.
 
+- [Lenovo Commercial Vantage enterprise deployment](scripts/2026/Lenovo-System-Update/NinjaOne-LenovoCommercialVantage-Deploy.ps1) — opt-in Domain, Local and InstallOnly modes; pinned enterprise package; endpoint testing pending.
+
 ## Requirements
 
 Windows PowerShell 5.1, native OS architecture, and administrative privileges (SYSTEM recommended for RMM execution). Review scripts before running and test on representative endpoints.
