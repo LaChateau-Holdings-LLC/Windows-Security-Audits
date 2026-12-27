@@ -1,6 +1,6 @@
 # Lenovo System Update security audit
 
-Read-only local assessment for legacy Lenovo System Update in response to [Lenovo Security Advisory LEN-232748](https://support.lenovo.com/us/en/product_security/ps500891). Lenovo identifies both vulnerabilities below as local privilege-escalation risks and recommends removing the unsupported application and migrating to Lenovo Commercial Vantage.
+Local assessment and opt-in remediation for legacy Lenovo System Update in response to [Lenovo Security Advisory LEN-232748](https://support.lenovo.com/us/en/product_security/ps500891). Lenovo identifies both vulnerabilities below as local privilege-escalation risks and recommends removing the unsupported application and migrating to Lenovo Commercial Vantage.
 
 | Script | Related CVEs | Checks |
 | --- | --- | --- |
@@ -36,6 +36,31 @@ These exit codes are specific to the Lenovo audit; their meanings differ from th
 Consult Lenovo's [security advisory](https://support.lenovo.com/us/en/product_security/ps500891) and [Commercial Vantage documentation](https://support.lenovo.com/us/en/solutions/hf003321). Remove legacy System Update using the approved uninstall process, migrate to Commercial Vantage where appropriate, and rerun the audit. Ensure driver and firmware updates remain managed after migration.
 
 The script assesses machine-wide registration, known directories, selected executables and services. It does not exhaustively search user profiles, custom locations or all disks, test exploitation, detect compromise, install Commercial Vantage or verify its configuration. An exit code of 0 is not a guarantee of security. Review the reported uninstall command before using it in any separate remediation process.
+
+
+## Removal and cleanup (v1.0.0)
+
+[Download the separate remediation script](NinjaOne-LenovoSystemUpdate-Remediation.ps1). This script is **read-only by default**. It does not deploy Commercial Vantage or change its policies.
+
+| Purpose | Parameters |
+| --- | --- |
+| Preview | None, or `-Remove -WhatIf` |
+| Authorize removal and empty-directory cleanup | `-Remove` |
+| Authorize a known-good uninstaller with independently verified SHA-256 | `-Remove -ApprovedUninstallerSha256 <64-character-hash>` |
+
+Run in an elevated native-architecture Windows PowerShell 5.1 process or as SYSTEM in NinjaOne. Suggested timeout: 10 minutes; do not interrupt an active uninstall. For NinjaOne, use a separate on-demand remediation action with the `-Remove` parameter, not a scheduled detection condition.
+
+The script accepts the observed legacy `TVSU_is1` registration, requires a recognized Lenovo publisher and installation path under Program Files, and checks the uninstaller's Authenticode signature or explicitly approved SHA-256 before execution. It uses Lenovo's [documented silent uninstall commands](https://docs.lenovocdrt.com/guides/sus/su_dg/su_dg_ch2/), plus Inno Setup's message suppression option: `unins000.exe /VERYSILENT /NORESTART /SUPPRESSMSGBOXES`. It does not execute registry-supplied arguments, forcibly stop services, or initiate a restart itself.
+
+After the uninstall, the script rechecks registration, services, executables, and known installation folders. It removes only empty recognized legacy directories when no other evidence remains. It will not delete nonempty directories, orphaned services, unknown or custom uninstallers, or shared Lenovo components. Unexpected or leftover evidence is reported for manual review. Neither a valid signature nor a hash alone proves the safety of every uninstaller dependency; review provenance before deployment.
+
+| Exit | Meaning |
+| --- | --- |
+| 0 | No legacy System Update evidence remains |
+| 1 | Residual components, incomplete assessment, or reboot reported |
+| 2 | Legacy installation/executable remains, or removal was blocked/failed |
+
+The initial remediation release has not yet been executed on a Windows endpoint. Preview first, verify the signer and path, run on a single approved test endpoint, and rerun the separate detection audit afterward. Do not approve SHA-256 values solely because the script printed them.
 
 ## v1.0.0 test results
 
