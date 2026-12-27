@@ -4,7 +4,7 @@
     Previews or deploys Lenovo Commercial Vantage using the enterprise package.
 .DESCRIPTION
     Domain: verifies effective machine policies; does not write them.
-    Local: configures the three verified ADMX DWORDs before installation.
+    Local: configures the four verified ADMX DWORDs before installation.
     InstallOnly: does not modify or require Commercial Vantage policies.
     Preview by default. Use -Deploy to authorize changes, and -AcceptEula
     in Local mode to authorize automatic acceptance of the vendor EULA.
@@ -16,7 +16,7 @@
 
 .NOTES
     Author: LaChateau Holdings LLC
-    Version: 1.0.0
+    Version: 1.0.1
     Windows endpoint validation pending. The pinned ZIP was downloaded from
     Lenovo and its SHA-256, manifest, archive layout and policy templates
     were inspected. Authenticode validation is performed on the endpoint.
@@ -40,11 +40,11 @@ param(
     [version]$TargetVersion = '20.2608.19.0'
 )
 $ErrorActionPreference = 'Stop'
-$ScriptVersion = '1.0.0'
+$ScriptVersion = '1.0.1'
 $DefaultUrl = 'https://download.lenovo.com/pccbbs/thinkvantage_en/metroapps/Vantage/LenovoCommercialVantage_20.2608.19.0.20261111092115.zip'
 $PinnedHash = '35071E987A95D4CE5E188AB5E841F7414CA745C8707A3A64FA4E02CECA7F63D5'
 $PolicyKey = 'HKLM:\SOFTWARE\Policies\Lenovo\Commercial Vantage'
-$Baseline = [ordered]@{ AcceptEULAAutomatically = 1; AutoUpdateEnabled = 0; RunOnce = 1 }
+$Baseline = [ordered]@{ AcceptEULAAutomatically = 1; AutoUpdateEnabled = 0; RunOnce = 1; AutoUpdateDock = 1 }
 $AppName = 'E046963F.LenovoSettingsforEnterprise'
 $ConsumerApp = 'E046963F.LenovoCompanion'
 $Mode = if ($Deploy -and -not $WhatIfPreference) { 'Deploy' } else { 'Preview' }
