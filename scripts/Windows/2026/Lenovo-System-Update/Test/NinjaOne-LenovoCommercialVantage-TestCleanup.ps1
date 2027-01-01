@@ -4,6 +4,12 @@
     Return a Commercial Vantage temporary local lab deployment to its clean
     pre-test state before applying the real domain GPO.
 .DESCRIPTION
+    Lenovo advisory LEN-232748 covers privilege-escalation vulnerabilities
+    CVE-2026-77882 and CVE-2026-77873 in Lenovo System Update. Lenovo
+    recommends removing the unsupported software and migrating to Commercial
+    Vantage. This helper only cleans up temporary Vantage lab tests;
+    it does not assess or remove vulnerable System Update installations.
+
     Requires the marker created by deployment v1.0.2's
     -AllowLocalOnDomainTest switch. Does not remove arbitrary installations,
     restore unknown previous settings, or delete shared Lenovo folders.
@@ -11,8 +17,22 @@
     been linked or applied before cleanup. Run as SYSTEM or administrator
     in native 64-bit Windows PowerShell.
 .NOTES
-    Initial release; endpoint validation pending.
+    Author: LaChateau Holdings LLC
+    Version: Initial release (no runtime version field).
+    Initial cleanup passed on one lab endpoint; broader testing pending.
     Exit 0 = clean; 1 = review required / preview / reboot; 2 = failure.
+.LINK
+    https://support.lenovo.com/us/en/product_security/ps500891
+.LINK
+    https://www.cve.org/CVERecord?id=CVE-2026-77882
+.LINK
+    https://www.cve.org/CVERecord?id=CVE-2026-77873
+.LINK
+    https://docs.lenovocdrt.com/guides/lcv/deployment/
+.LINK
+    https://docs.lenovocdrt.com/guides/lcv/configuration/
+.LINK
+    https://github.com/LaChateau-Holdings-LLC/Security-Audits
 #>
 [CmdletBinding(SupportsShouldProcess=$true,ConfirmImpact='Medium')]
 param(

@@ -3,6 +3,12 @@
 .SYNOPSIS
     Previews or deploys Lenovo Commercial Vantage using the enterprise package.
 .DESCRIPTION
+    Lenovo advisory LEN-232748 covers privilege-escalation vulnerabilities
+    CVE-2026-77882 and CVE-2026-77873 in Lenovo System Update. Lenovo
+    recommends removing the unsupported software and migrating to Commercial
+    Vantage. This deployment helper supports that migration; it does
+    not assess or remove the vulnerable System Update application.
+
     Domain: verifies effective machine policies; does not write them.
     Local: configures the four verified ADMX DWORDs before installation.
     InstallOnly: does not modify or require Commercial Vantage policies.
@@ -19,13 +25,23 @@
 .NOTES
     Author: LaChateau Holdings LLC
     Version: 1.0.2
-    Windows endpoint validation pending. The pinned ZIP was downloaded from
+    Initial lab Local, Domain, repeat Domain and InstallOnly repair tests
+    passed on one Lenovo endpoint; broader mode/endpoint coverage pending.
+    The pinned ZIP was downloaded from
     Lenovo and its SHA-256, manifest, archive layout and policy templates
     were inspected. Authenticode validation is performed on the endpoint.
 .LINK
     https://docs.lenovocdrt.com/guides/lcv/deployment/
 .LINK
     https://docs.lenovocdrt.com/guides/lcv/configuration/
+.LINK
+    https://support.lenovo.com/us/en/product_security/ps500891
+.LINK
+    https://www.cve.org/CVERecord?id=CVE-2026-77882
+.LINK
+    https://www.cve.org/CVERecord?id=CVE-2026-77873
+.LINK
+    https://github.com/LaChateau-Holdings-LLC/Security-Audits
 #>
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
 param(

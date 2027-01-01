@@ -4,6 +4,11 @@
     Previews or removes unsupported Lenovo System Update.
 
 .DESCRIPTION
+    Lenovo advisory LEN-232748 covers privilege-escalation vulnerabilities
+    CVE-2026-77882 and CVE-2026-77873 in Lenovo System Update. Lenovo
+    recommends removing the unsupported software and migrating to Commercial
+    Vantage. This script implements a conservative removal baseline.
+
     Uses the vendor-documented Inno Setup uninstall command with fixed
     /VERYSILENT /NORESTART arguments. Only a registered Lenovo System
     Update installation in a recognized Program Files directory is eligible.
@@ -24,7 +29,8 @@
     Author: LaChateau Holdings LLC
     Version: 1.0.0
     Run as Administrator or SYSTEM in native Windows PowerShell 5.1.
-    Initial release; Windows endpoint testing pending.
+    Initial preview and authorized removal passed on one Lenovo endpoint;
+    broader endpoint validation pending.
     Exit 0: no evidence remains within the configured checks.
     Exit 1: review required, residual components, pending reboot or
             incomplete assessment.
@@ -34,6 +40,12 @@
     https://support.lenovo.com/us/en/product_security/ps500891
 .LINK
     https://docs.lenovocdrt.com/guides/sus/su_dg/su_dg_ch2/
+.LINK
+    https://www.cve.org/CVERecord?id=CVE-2026-77882
+.LINK
+    https://www.cve.org/CVERecord?id=CVE-2026-77873
+.LINK
+    https://github.com/LaChateau-Holdings-LLC/Security-Audits
 #>
 [CmdletBinding(SupportsShouldProcess = $true, ConfirmImpact = 'Medium')]
 param(

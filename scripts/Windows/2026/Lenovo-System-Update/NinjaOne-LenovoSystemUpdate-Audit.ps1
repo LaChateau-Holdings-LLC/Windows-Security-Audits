@@ -8,8 +8,8 @@
     Audits Windows endpoints for Lenovo System Update in response to
     Lenovo Security Advisory LEN-232748.
 
-    CVE-2026-77882
-    CVE-2026-77873
+    CVE-2026-77882 and CVE-2026-77873 are local privilege-escalation
+    vulnerabilities in Lenovo System Update.
 
     Lenovo System Update reached end of support on October 31, 2026.
     Lenovo recommends uninstalling the application and migrating to
@@ -24,7 +24,8 @@
     Version: 1.0.0
     Compatibility: Windows PowerShell 5.1+
     Execution Context: Administrator or SYSTEM
-    Testing: Initial release; Windows endpoint validation pending.
+    Testing: Initial detection and post-removal verification passed on one
+    Lenovo endpoint; broader endpoint validation pending.
 
     Exit Codes (specific to this audit):
         0 = Compliant - No evidence detected
@@ -35,7 +36,11 @@
     https://support.lenovo.com/us/en/product_security/ps500891
 
 .LINK
-    https://github.com/LaChateau-Holdings-LLC/Windows-Security-Audits
+    https://github.com/LaChateau-Holdings-LLC/Security-Audits
+.LINK
+    https://www.cve.org/CVERecord?id=CVE-2026-77882
+.LINK
+    https://www.cve.org/CVERecord?id=CVE-2026-77873
 #>
 
 [CmdletBinding()]

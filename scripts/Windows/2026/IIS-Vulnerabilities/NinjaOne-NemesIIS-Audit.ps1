@@ -1,3 +1,40 @@
+<#
+.SYNOPSIS
+    Audits Windows IIS/ASP.NET for NemesIIS (CVE-2026-142748).
+
+.DESCRIPTION
+    A remote code execution vulnerability affects ASP.NET on .NET Framework.
+    This audit inventories IIS/ASP.NET features and native and 32-bit
+    System.Web.dll versions, compares them with configured runtime/OS floors,
+    and flags ambiguous versions or servicing reboot indicators for review.
+
+    Read-only; no updates, exploit probes or compromise detection.
+
+.NOTES
+    Author: LaChateau Holdings LLC
+    Version: 1.1.0 (provisional thresholds; verify vendor applicability)
+    Compatibility: Windows PowerShell 5.1, native architecture, SYSTEM.
+    Exit 0: checks pass or component not applicable.
+    Exit 1: patch or reboot review required.
+    Exit 2: incomplete or unsupported assessment.
+    These exit codes differ from the Lenovo and Linux audit convention.
+
+.LINK
+    https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-142748
+
+.LINK
+    https://www.cve.org/CVERecord?id=CVE-2026-142748
+
+.LINK
+    https://cert.europa.eu/publications/security-advisories/2026-024
+
+.LINK
+    https://github.com/bitdefender/malware-ioc/blob/master/2026_12-nemesiis/cve_2026_142748_nemesiis_vulnerable_iis_servers.sql
+
+.LINK
+    https://github.com/LaChateau-Holdings-LLC/Security-Audits
+#>
+
 # Version: 1.1.0 (provisional thresholds; verify vendor applicability)
 # Windows PowerShell 5.1, run as SYSTEM, native architecture.
 # Read-only local IIS exposure triage. No network probes or remediation.
